@@ -1,7 +1,6 @@
 # Heart Disease Intelligence Platform
 
-## ML Lab Examination — 6th Semester
-**Date:** 02-06-2026 | **CLO-3**
+
 
 ---
 
