@@ -1,0 +1,198 @@
+{% include '_base_top.html' %}
+
+<main class="page-content">
+  <div class="content-inner">
+
+    <div class="section-header animate-fade-up">
+      <h2><i class="fa-solid fa-robot text-accent-green me-2"></i>Classification Models &amp; Evaluation</h2>
+      <p>Task 3 &amp; 4 — Logistic Regression, Random Forest, KNN with hyperparameter tuning + full performance evaluation.</p>
+    </div>
+
+    <!-- Model cards -->
+    <div class="grid-3 animate-fade-up delay-1" style="margin-bottom:24px;" id="modelCards">
+      {% for m in [
+        {'key':'lr','name':'Logistic Regression','icon':'fa-chart-line','color':'blue','desc':'Linear classifier with L2 regularisation. GridSearchCV over C, solver, max_iter.'},
+        {'key':'rf','name':'Random Forest','icon':'fa-tree','color':'green','desc':'Ensemble of decision trees. GridSearchCV over n_estimators, max_depth, min_samples.'},
+        {'key':'knn','name':'KNN (k=5)','icon':'fa-circle-nodes','color':'amber','desc':'k=5 fixed per task. GridSearchCV over weights and distance metric.'},
+      ] %}
+      <div class="card" style="padding:22px;">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+          <div style="width:42px;height:42px;border-radius:10px;background:rgba(59,130,246,.1);
+                      display:flex;align-items:center;justify-content:center;font-size:1.1rem;
+                      color:var(--accent-{{ m.color }});">
+            <i class="fa-solid {{ m.icon }}"></i>
+          </div>
+          <div>
+            <div style="font-weight:700;font-size:.95rem;">{{ m.name }}</div>
+            <span class="pill pill-{{ m.color }}">{{ m.key.upper() }}</span>
+          </div>
+        </div>
+        <p style="font-size:.83rem;margin-bottom:14px;">{{ m.desc }}</p>
+        <div id="params_{{ m.key }}">
+          <div style="font-size:.78rem;color:var(--text-muted);">Loading best params…</div>
+        </div>
+        <div class="divider"></div>
+        <div id="cv_{{ m.key }}" style="font-size:.82rem;color:var(--text-muted);">CV AUC: —</div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Evaluation section -->
+    <div class="section-header animate-fade-up" id="evaluation">
+      <h2><i class="fa-solid fa-chart-bar text-accent-blue me-2"></i>Performance Evaluation</h2>
+      <p>Task 4 — Full metrics comparison table with confusion matrices and ROC curves.</p>
+    </div>
+
+    <!-- Toggle original / PCA -->
+    <div class="animate-fade-up delay-1" style="margin-bottom:20px;display:flex;align-items:center;gap:12px;">
+      <span style="font-size:.85rem;font-weight:600;color:var(--text-secondary);">Feature Space:</span>
+      <div class="model-selector" id="spaceToggle">
+        <span class="model-pill active" data-pca="0">Original Features</span>
+        <span class="model-pill" data-pca="1">PCA Features</span>
+      </div>
+    </div>
+
+    <!-- Comparison table -->
+    <div class="card animate-fade-up delay-2" style="margin-bottom:24px;">
+      <div class="card-header-custom">
+        <span class="card-title"><i class="fa-solid fa-table"></i> Metrics Comparison Table</span>
+        <span class="pill pill-amber"><i class="fa-solid fa-crown me-1"></i>Best highlighted</span>
+      </div>
+      <div class="card-body-custom" style="overflow-x:auto;">
+        <div id="compTableWrap">
+          <div style="color:var(--text-muted);text-align:center;padding:32px;">Loading…</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confusion matrices -->
+    <div class="grid-3 animate-fade-up delay-2" style="margin-bottom:24px;" id="cmRow">
+      {% for m in [
+        {'key':'lr','name':'Logistic Regression','color':'blue'},
+        {'key':'rf','name':'Random Forest','color':'green'},
+        {'key':'knn','name':'KNN (k=5)','color':'amber'},
+      ] %}
+      <div class="card">
+        <div class="card-header-custom">
+          <span class="card-title" style="color:var(--accent-{{ m.color }});">
+            <i class="fa-solid fa-grid-2"></i> {{ m.name }}
+          </span>
+          <span class="pill pill-{{ m.color }}">Confusion Matrix</span>
+        </div>
+        <div class="card-body-custom" id="cm_{{ m.key }}">
+          <div style="color:var(--text-muted);text-align:center;padding:20px;">Loading…</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Charts -->
+    <div class="grid-2 animate-fade-up delay-3" style="margin-bottom:24px;">
+      <div class="card">
+        <div class="card-header-custom">
+          <span class="card-title"><i class="fa-solid fa-chart-area"></i> ROC Curves</span>
+        </div>
+        <div class="card-body-custom" style="height:300px;">
+          <canvas id="chartROC2" style="max-height:280px;"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header-custom">
+          <span class="card-title"><i class="fa-solid fa-chart-column"></i> Accuracy: Original vs PCA</span>
+        </div>
+        <div class="card-body-custom" style="height:300px;">
+          <canvas id="chartAccCompare" style="max-height:280px;"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="card animate-fade-up delay-3" style="margin-bottom:24px;">
+      <div class="card-header-custom">
+        <span class="card-title"><i class="fa-solid fa-hexagon-nodes"></i> Radar — All Metrics</span>
+      </div>
+      <div class="card-body-custom" style="height:300px;display:flex;align-items:center;justify-content:center;">
+        <div class="chart-wrap" style="max-width:320px;">
+          <canvas id="chartRadar2"></canvas>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="/static/js/dashboard.js"></script>
+<script src="/static/js/charts.js"></script>
+<script>
+document.getElementById('pageTitle').textContent = 'Models & Evaluation — Tasks 3 & 4';
+let evalData = null, usePca = false;
+
+async function loadModels() {
+  try {
+    const [train, ev] = await Promise.all([
+      HDP.apiFetch('/api/training_info'),
+      HDP.apiFetch('/api/evaluation'),
+    ]);
+    evalData = ev;
+    HDP.APP.evalData = ev;
+    HDP.APP.trainData = train;
+
+    renderParams(train);
+    renderEval(ev, false);
+    HDP_Charts.buildROCChart('chartROC2', ev, false);
+    HDP_Charts.buildAccuracyCompareChart('chartAccCompare', ev);
+    HDP_Charts.buildRadarChart('chartRadar2', ev, false);
+  } catch(e) {
+    document.querySelector('.section-header').insertAdjacentHTML('afterend',
+      `<div class="alert-strip error"><i class="fa-solid fa-exclamation-circle"></i> ${e.message}</div>`);
+  }
+}
+
+function renderParams(train) {
+  const keyMap = { lr: 'Logistic Regression', rf: 'Random Forest', knn: 'KNN (k=5)' };
+  ['lr','rf','knn'].forEach(k => {
+    const info = train.original?.[k] || {};
+    const pDiv = document.getElementById('params_' + k);
+    const cDiv = document.getElementById('cv_' + k);
+    if (pDiv) {
+      const params = info.best_params || {};
+      pDiv.innerHTML = Object.entries(params).map(([key, val]) =>
+        `<div style="display:flex;justify-content:space-between;font-size:.78rem;padding:3px 0;border-bottom:1px solid var(--border);">
+          <span style="color:var(--text-muted);">${key}</span>
+          <span style="font-family:var(--font-mono);color:var(--accent-cyan);">${val}</span>
+        </div>`
+      ).join('') || '<div style="font-size:.78rem;color:var(--text-muted);">No params available.</div>';
+    }
+    if (cDiv) {
+      cDiv.innerHTML = `<i class="fa-solid fa-award text-accent-amber me-1"></i> CV ROC-AUC: <strong>${info.cv_auc ?? '—'}</strong>`;
+    }
+  });
+}
+
+function renderEval(ev, pca) {
+  const results = pca ? ev.pca.results : ev.original.results;
+  HDP.renderComparisonTable('compTableWrap', results);
+  ['lr','rf','knn'].forEach((k, i) => {
+    HDP.renderConfusionMatrix('cm_' + k, results[i]);
+  });
+}
+
+// Toggle
+document.querySelectorAll('#spaceToggle .model-pill').forEach(pill => {
+  pill.addEventListener('click', function() {
+    document.querySelectorAll('#spaceToggle .model-pill').forEach(p => p.classList.remove('active'));
+    this.classList.add('active');
+    usePca = this.dataset.pca === '1';
+    if (evalData) {
+      renderEval(evalData, usePca);
+      HDP_Charts.buildROCChart('chartROC2', evalData, usePca);
+      HDP_Charts.buildRadarChart('chartRadar2', evalData, usePca);
+    }
+  });
+});
+
+loadModels();
+</script>
+</body>
+</html>

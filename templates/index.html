@@ -1,0 +1,152 @@
+{% include '_base_top.html' %}
+
+<!-- ── PAGE CONTENT ──────────────────────────────────────── -->
+<main class="page-content">
+  <div class="content-inner">
+
+    <!-- Hero -->
+    <div class="animate-fade-up" style="text-align:center;padding:48px 0 36px;">
+      <div style="width:80px;height:80px;background:linear-gradient(135deg,#ef4444,#3b82f6);border-radius:24px;
+                  display:flex;align-items:center;justify-content:center;font-size:2rem;color:#fff;
+                  margin:0 auto 24px;box-shadow:0 12px 40px rgba(239,68,68,.3);">
+        <i class="fa-solid fa-heart-pulse"></i>
+      </div>
+      <h1 style="font-size:2.4rem;font-weight:800;margin-bottom:12px;
+                 background:linear-gradient(135deg,#e8edf7,#3b82f6);
+                 -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">
+        Heart Disease Intelligence Platform
+      </h1>
+      <p style="font-size:1.05rem;color:var(--text-secondary);max-width:620px;margin:0 auto 32px;">
+        A production-grade ML platform for heart disease prediction using
+        Logistic Regression, Random Forest, and KNN with PCA dimensionality reduction.
+      </p>
+
+      <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn-primary-custom" id="initBtn" onclick="doInit()">
+          <i class="fa-solid fa-play"></i> Initialise & Train Models
+        </button>
+        <a class="btn-outline-custom" href="/dashboard">
+          <i class="fa-solid fa-chart-line"></i> View Dashboard
+        </a>
+        <a class="btn-outline-custom" href="/prediction">
+          <i class="fa-solid fa-stethoscope"></i> Predict Patient
+        </a>
+      </div>
+
+      <div id="statusBanner" style="margin-top:20px;"></div>
+    </div>
+
+    <!-- Feature cards -->
+    <div class="grid-3 animate-fade-up delay-2" style="margin-bottom:32px;">
+      <div class="stat-card" style="--accent-color:var(--accent-blue);--accent-bg:rgba(59,130,246,.1);">
+        <div class="stat-icon"><i class="fa-solid fa-database"></i></div>
+        <div class="stat-value">1,025</div>
+        <div class="stat-label">Patient Records</div>
+      </div>
+      <div class="stat-card" style="--accent-color:var(--accent-green);--accent-bg:rgba(16,185,129,.1);">
+        <div class="stat-icon"><i class="fa-solid fa-robot"></i></div>
+        <div class="stat-value">3</div>
+        <div class="stat-label">ML Models</div>
+      </div>
+      <div class="stat-card" style="--accent-color:var(--accent-purple);--accent-bg:rgba(139,92,246,.1);">
+        <div class="stat-icon"><i class="fa-solid fa-diagram-project"></i></div>
+        <div class="stat-value">PCA</div>
+        <div class="stat-label">Dimensionality Reduction</div>
+      </div>
+    </div>
+
+    <!-- Task cards -->
+    <div class="grid-2 animate-fade-up delay-3" style="margin-bottom:32px;">
+      {% for task in [
+        {'num':'1','title':'Data Exploration','desc':'Load dataset, check shape, dtypes, missing values, descriptive stats, train-test split & feature scaling.','icon':'fa-magnifying-glass-chart','color':'blue','url':'/dashboard#task1'},
+        {'num':'2','title':'PCA Analysis','desc':'Apply PCA retaining 95% variance. Report selected components and explained variance ratios.','icon':'fa-diagram-project','color':'cyan','url':'/pca'},
+        {'num':'3','title':'Classification Models','desc':'Train Logistic Regression, Random Forest, and KNN (k=5) with hyperparameter tuning.','icon':'fa-robot','color':'green','url':'/models'},
+        {'num':'4','title':'Performance Evaluation','desc':'Accuracy, Precision, Recall, F1-Score, ROC-AUC and Confusion Matrix comparison.','icon':'fa-chart-bar','color':'amber','url':'/models#evaluation'},
+        {'num':'5','title':'Patient Prediction','desc':'Real-time prediction form with risk gauge, probability score, and predicted class.','icon':'fa-stethoscope','color':'red','url':'/prediction'},
+        {'num':'6','title':'Model Interpretation','desc':'Best model analysis, PCA impact, Random Forest vs Logistic Regression discussion.','icon':'fa-lightbulb','color':'purple','url':'/report'},
+      ] %}
+      <a class="card" href="{{ task.url }}" style="padding:22px;text-decoration:none;display:flex;gap:18px;align-items:flex-start;">
+        <div style="width:42px;height:42px;background:rgba(var(--ac-{{ task.color }},0.1));border-radius:10px;
+                    display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.1rem;
+                    background:rgba(59,130,246,.1);color:var(--accent-{{ task.color }});">
+          <i class="fa-solid {{ task.icon }}"></i>
+        </div>
+        <div>
+          <div style="font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+                      color:var(--text-muted);margin-bottom:4px;">Task {{ task.num }}</div>
+          <div style="font-size:.95rem;font-weight:700;color:var(--text-primary);margin-bottom:6px;">{{ task.title }}</div>
+          <div style="font-size:.83rem;color:var(--text-secondary);line-height:1.55;">{{ task.desc }}</div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+
+    <!-- Dataset info -->
+    <div class="card animate-fade-up delay-4" style="padding:24px;margin-bottom:32px;">
+      <div class="card-title mb-16"><i class="fa-solid fa-circle-info"></i> Dataset Information</div>
+      <div class="grid-4">
+        {% for item in [
+          {'label':'Dataset','value':'UCI Heart Disease'},
+          {'label':'Samples','value':'1,025'},
+          {'label':'Features','value':'13'},
+          {'label':'Target Classes','value':'2 (0/1)'},
+          {'label':'Train Set','value':'820 (80%)'},
+          {'label':'Test Set','value':'205 (20%)'},
+          {'label':'Missing Values','value':'0'},
+          {'label':'Class Balance','value':'≈ 51/49'},
+        ] %}
+        <div>
+          <div style="font-size:.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600;">{{ item.label }}</div>
+          <div style="font-size:.95rem;font-weight:700;color:var(--text-primary);margin-top:2px;">{{ item.value }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/static/js/dashboard.js"></script>
+<script>
+async function doInit() {
+  const btn = document.getElementById('initBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin me-2"></i>Training…';
+  HDP.showLoading('Training models — please wait 1–2 minutes…');
+  try {
+    const r    = await fetch('/api/initialize', { method: 'POST' });
+    const data = await r.json();
+    HDP.hideLoading();
+    if (data.status === 'ok') {
+      document.getElementById('statusBanner').innerHTML =
+        '<div class="alert-strip success"><i class="fa-solid fa-check-circle"></i> Models trained successfully! Redirecting…</div>';
+      setTimeout(() => { window.location.href = '/dashboard'; }, 1500);
+    } else {
+      document.getElementById('statusBanner').innerHTML =
+        `<div class="alert-strip error"><i class="fa-solid fa-exclamation-circle"></i> Error: ${data.message}</div>`;
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-play"></i> Initialise & Train Models';
+    }
+  } catch(e) {
+    HDP.hideLoading();
+    document.getElementById('statusBanner').innerHTML =
+      `<div class="alert-strip error">${e.message}</div>`;
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa-solid fa-play"></i> Initialise & Train Models';
+  }
+}
+
+// Auto-check status on load
+(async () => {
+  const ready = await HDP.checkStatus();
+  if (ready) {
+    document.getElementById('statusBanner').innerHTML =
+      '<div class="alert-strip success"><i class="fa-solid fa-check-circle"></i> Models are already trained and ready.</div>';
+    document.getElementById('initBtn').innerHTML = '<i class="fa-solid fa-rotate-right"></i> Re-train Models';
+  }
+})();
+</script>
+</body>
+</html>

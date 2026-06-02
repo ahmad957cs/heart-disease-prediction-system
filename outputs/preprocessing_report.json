@@ -1,0 +1,282 @@
+{
+  "shape": {
+    "rows": 1025,
+    "cols": 14
+  },
+  "columns": [
+    {
+      "name": "age",
+      "dtype": "int64"
+    },
+    {
+      "name": "sex",
+      "dtype": "int64"
+    },
+    {
+      "name": "cp",
+      "dtype": "int64"
+    },
+    {
+      "name": "trestbps",
+      "dtype": "int64"
+    },
+    {
+      "name": "chol",
+      "dtype": "int64"
+    },
+    {
+      "name": "fbs",
+      "dtype": "int64"
+    },
+    {
+      "name": "restecg",
+      "dtype": "int64"
+    },
+    {
+      "name": "thalach",
+      "dtype": "int64"
+    },
+    {
+      "name": "exang",
+      "dtype": "int64"
+    },
+    {
+      "name": "oldpeak",
+      "dtype": "float64"
+    },
+    {
+      "name": "slope",
+      "dtype": "int64"
+    },
+    {
+      "name": "ca",
+      "dtype": "int64"
+    },
+    {
+      "name": "thal",
+      "dtype": "int64"
+    },
+    {
+      "name": "target",
+      "dtype": "int64"
+    }
+  ],
+  "dtypes": {
+    "age": "int64",
+    "sex": "int64",
+    "cp": "int64",
+    "trestbps": "int64",
+    "chol": "int64",
+    "fbs": "int64",
+    "restecg": "int64",
+    "thalach": "int64",
+    "exang": "int64",
+    "oldpeak": "float64",
+    "slope": "int64",
+    "ca": "int64",
+    "thal": "int64",
+    "target": "int64"
+  },
+  "missing_values": {
+    "age": 0,
+    "sex": 0,
+    "cp": 0,
+    "trestbps": 0,
+    "chol": 0,
+    "fbs": 0,
+    "restecg": 0,
+    "thalach": 0,
+    "exang": 0,
+    "oldpeak": 0,
+    "slope": 0,
+    "ca": 0,
+    "thal": 0,
+    "target": 0
+  },
+  "missing_pct": {
+    "age": 0.0,
+    "sex": 0.0,
+    "cp": 0.0,
+    "trestbps": 0.0,
+    "chol": 0.0,
+    "fbs": 0.0,
+    "restecg": 0.0,
+    "thalach": 0.0,
+    "exang": 0.0,
+    "oldpeak": 0.0,
+    "slope": 0.0,
+    "ca": 0.0,
+    "thal": 0.0,
+    "target": 0.0
+  },
+  "total_missing": 0,
+  "descriptive_stats": {
+    "age": {
+      "count": 1025.0,
+      "mean": 54.4341,
+      "std": 9.0723,
+      "min": 29.0,
+      "25%": 48.0,
+      "50%": 56.0,
+      "75%": 61.0,
+      "max": 77.0
+    },
+    "sex": {
+      "count": 1025.0,
+      "mean": 0.6956,
+      "std": 0.4604,
+      "min": 0.0,
+      "25%": 0.0,
+      "50%": 1.0,
+      "75%": 1.0,
+      "max": 1.0
+    },
+    "cp": {
+      "count": 1025.0,
+      "mean": 0.9424,
+      "std": 1.0296,
+      "min": 0.0,
+      "25%": 0.0,
+      "50%": 1.0,
+      "75%": 2.0,
+      "max": 3.0
+    },
+    "trestbps": {
+      "count": 1025.0,
+      "mean": 131.6117,
+      "std": 17.5167,
+      "min": 94.0,
+      "25%": 120.0,
+      "50%": 130.0,
+      "75%": 140.0,
+      "max": 200.0
+    },
+    "chol": {
+      "count": 1025.0,
+      "mean": 246.0,
+      "std": 51.5925,
+      "min": 126.0,
+      "25%": 211.0,
+      "50%": 240.0,
+      "75%": 275.0,
+      "max": 564.0
+    },
+    "fbs": {
+      "count": 1025.0,
+      "mean": 0.1493,
+      "std": 0.3565,
+      "min": 0.0,
+      "25%": 0.0,
+      "50%": 0.0,
+      "75%": 0.0,
+      "max": 1.0
+    },
+    "restecg": {
+      "count": 1025.0,
+      "mean": 0.5298,
+      "std": 0.5279,
+      "min": 0.0,
+      "25%": 0.0,
+      "50%": 1.0,
+      "75%": 1.0,
+      "max": 2.0
+    },
+    "thalach": {
+      "count": 1025.0,
+      "mean": 149.1141,
+      "std": 23.0057,
+      "min": 71.0,
+      "25%": 132.0,
+      "50%": 152.0,
+      "75%": 166.0,
+      "max": 202.0
+    },
+    "exang": {
+      "count": 1025.0,
+      "mean": 0.3366,
+      "std": 0.4728,
+      "min": 0.0,
+      "25%": 0.0,
+      "50%": 0.0,
+      "75%": 1.0,
+      "max": 1.0
+    },
+    "oldpeak": {
+      "count": 1025.0,
+      "mean": 1.0715,
+      "std": 1.1751,
+      "min": 0.0,
+      "25%": 0.0,
+      "50%": 0.8,
+      "75%": 1.8,
+      "max": 6.2
+    },
+    "slope": {
+      "count": 1025.0,
+      "mean": 1.3854,
+      "std": 0.6178,
+      "min": 0.0,
+      "25%": 1.0,
+      "50%": 1.0,
+      "75%": 2.0,
+      "max": 2.0
+    },
+    "ca": {
+      "count": 1025.0,
+      "mean": 0.7541,
+      "std": 1.0308,
+      "min": 0.0,
+      "25%": 0.0,
+      "50%": 0.0,
+      "75%": 1.0,
+      "max": 4.0
+    },
+    "thal": {
+      "count": 1025.0,
+      "mean": 2.3239,
+      "std": 0.6207,
+      "min": 0.0,
+      "25%": 2.0,
+      "50%": 2.0,
+      "75%": 3.0,
+      "max": 3.0
+    },
+    "target": {
+      "count": 1025.0,
+      "mean": 0.5132,
+      "std": 0.5001,
+      "min": 0.0,
+      "25%": 0.0,
+      "50%": 1.0,
+      "75%": 1.0,
+      "max": 1.0
+    }
+  },
+  "target_distribution": {
+    "1": 526,
+    "0": 499
+  },
+  "split_info": {
+    "train_size": 820,
+    "test_size": 205,
+    "train_ratio": 0.8,
+    "test_ratio": 0.2,
+    "feature_columns": [
+      "age",
+      "sex",
+      "cp",
+      "trestbps",
+      "chol",
+      "fbs",
+      "restecg",
+      "thalach",
+      "exang",
+      "oldpeak",
+      "slope",
+      "ca",
+      "thal"
+    ],
+    "target_column": "target",
+    "n_features": 13
+  }
+}

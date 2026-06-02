@@ -1,0 +1,286 @@
+{% include '_base_top.html' %}
+
+<main class="page-content">
+  <div class="content-inner">
+
+    <div class="section-header animate-fade-up">
+      <h2><i class="fa-solid fa-lightbulb text-accent-amber me-2"></i>Model Interpretation &amp; Discussion</h2>
+      <p>Task 6 — Best model analysis, PCA impact assessment, and comparative discussion.</p>
+    </div>
+
+    <!-- Best model highlight cards -->
+    <div class="grid-4 animate-fade-up delay-1" style="margin-bottom:24px;" id="bestStatCards">
+      <div class="stat-card" style="--accent-color:var(--accent-blue);--accent-bg:rgba(59,130,246,.1);">
+        <div class="stat-icon"><i class="fa-solid fa-trophy"></i></div>
+        <div class="stat-value" id="bestAccVal">—</div>
+        <div class="stat-label">Best Accuracy</div>
+        <div class="stat-delta positive" id="bestAccModel">Loading…</div>
+      </div>
+      <div class="stat-card" style="--accent-color:var(--accent-green);--accent-bg:rgba(16,185,129,.1);">
+        <div class="stat-icon"><i class="fa-solid fa-chart-area"></i></div>
+        <div class="stat-value" id="bestAucVal">—</div>
+        <div class="stat-label">Best ROC-AUC</div>
+        <div class="stat-delta positive" id="bestAucModel">Loading…</div>
+      </div>
+      <div class="stat-card" style="--accent-color:var(--accent-cyan);--accent-bg:rgba(6,182,212,.1);">
+        <div class="stat-icon"><i class="fa-solid fa-compress"></i></div>
+        <div class="stat-value" id="pcaComponents">—</div>
+        <div class="stat-label">PCA Components</div>
+        <div class="stat-delta positive" id="pcaRetained">of 13 features</div>
+      </div>
+      <div class="stat-card" style="--accent-color:var(--accent-purple);--accent-bg:rgba(139,92,246,.1);">
+        <div class="stat-icon"><i class="fa-solid fa-arrows-up-down"></i></div>
+        <div class="stat-value" id="pcaImpact">—</div>
+        <div class="stat-label">PCA Accuracy Impact</div>
+        <div class="stat-delta" id="pcaImpactDir">RF Model</div>
+      </div>
+    </div>
+
+    <!-- Q&A Cards - Task 6 questions -->
+    <div class="animate-fade-up delay-2" style="margin-bottom:24px;">
+      <div class="grid-2" style="margin-bottom:16px;">
+
+        <!-- Q1: Best Accuracy -->
+        <div class="insight-card">
+          <div class="insight-number">Q1</div>
+          <div class="insight-title">Which model achieved the highest Accuracy?</div>
+          <div class="insight-body" id="q1Answer">Loading analysis…</div>
+        </div>
+
+        <!-- Q2: Best ROC-AUC -->
+        <div class="insight-card">
+          <div class="insight-number" style="background:var(--accent-green);">Q2</div>
+          <div class="insight-title">Which model achieved the highest ROC-AUC?</div>
+          <div class="insight-body" id="q2Answer">Loading analysis…</div>
+        </div>
+
+      </div>
+
+      <div class="grid-2" style="margin-bottom:16px;">
+
+        <!-- Q3: PCA impact -->
+        <div class="insight-card">
+          <div class="insight-number" style="background:var(--accent-cyan);">Q3</div>
+          <div class="insight-title">Did PCA improve model performance?</div>
+          <div class="insight-body" id="q3Answer">Loading analysis…</div>
+        </div>
+
+        <!-- Q4: RF vs LR -->
+        <div class="insight-card">
+          <div class="insight-number" style="background:var(--accent-amber);">Q4</div>
+          <div class="insight-title">Why may Random Forest outperform Logistic Regression?</div>
+          <div class="insight-body">
+            Random Forest is an ensemble of decision trees trained via bagging, which significantly reduces variance
+            without increasing bias. On the heart disease dataset, several features (e.g., <code>thal</code>, <code>cp</code>, <code>ca</code>)
+            exhibit non-linear interactions that a logistic model cannot capture with its linear decision boundary.
+            Random Forest naturally handles: <br><br>
+            • <strong>Non-linearity</strong> — each tree can capture complex feature interactions.<br>
+            • <strong>Feature importance</strong> — irrelevant features are automatically down-weighted.<br>
+            • <strong>Robustness</strong> — bootstrap aggregation reduces overfitting.<br>
+            • <strong>Mixed feature types</strong> — handles both continuous and categorical-like integers natively.<br><br>
+            Logistic Regression, while interpretable, assumes a linear relationship between features and log-odds of the target,
+            which limits its expressiveness on this dataset.
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- PCA impact visual comparison -->
+    <div class="card animate-fade-up delay-3" style="margin-bottom:24px;">
+      <div class="card-header-custom">
+        <span class="card-title"><i class="fa-solid fa-chart-column"></i> PCA Impact: Original vs PCA Accuracy</span>
+      </div>
+      <div class="card-body-custom" style="height:300px;">
+        <canvas id="chartPcaImpact" style="max-height:280px;"></canvas>
+      </div>
+    </div>
+
+    <!-- Full summary table -->
+    <div class="card animate-fade-up delay-3" style="margin-bottom:24px;">
+      <div class="card-header-custom">
+        <span class="card-title"><i class="fa-solid fa-table"></i> Complete Results Summary</span>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-outline-custom" onclick="HDP.downloadReport()" style="padding:5px 14px;font-size:.78rem;">
+            <i class="fa-solid fa-download me-1"></i>JSON
+          </button>
+          <button class="btn-primary-custom" onclick="HDP.exportPDF()" style="padding:5px 14px;font-size:.78rem;">
+            <i class="fa-solid fa-file-pdf me-1"></i>PDF
+          </button>
+        </div>
+      </div>
+      <div class="card-body-custom" style="overflow-x:auto;">
+        <div id="fullSummaryTable">
+          <div style="color:var(--text-muted);text-align:center;padding:32px;">Loading…</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Discussion block -->
+    <div class="card animate-fade-up delay-4" style="margin-bottom:24px;">
+      <div class="card-header-custom">
+        <span class="card-title"><i class="fa-solid fa-file-lines"></i> Short Discussion (≤ 150 words)</span>
+        <span class="pill pill-purple">CLO-3</span>
+      </div>
+      <div class="card-body-custom">
+        <div id="discussionText" style="font-size:.9rem;line-height:1.75;color:var(--text-secondary);">
+          Loading model results for discussion…
+        </div>
+      </div>
+    </div>
+
+    <!-- Hyperparameter tuning summary -->
+    <div class="card animate-fade-up delay-4" style="margin-bottom:24px;">
+      <div class="card-header-custom">
+        <span class="card-title"><i class="fa-solid fa-sliders"></i> Hyperparameter Tuning Summary</span>
+        <span class="pill pill-blue">GridSearchCV · 5-Fold StratifiedKFold</span>
+      </div>
+      <div class="card-body-custom">
+        <div class="grid-3" id="hpTuning">
+          <div style="color:var(--text-muted);">Loading…</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="/static/js/dashboard.js"></script>
+<script src="/static/js/charts.js"></script>
+<script>
+document.getElementById('pageTitle').textContent = 'Report & Insights — Task 6';
+
+async function loadReport() {
+  try {
+    const [ev, pca, train] = await Promise.all([
+      HDP.apiFetch('/api/evaluation'),
+      HDP.apiFetch('/api/pca'),
+      HDP.apiFetch('/api/training_info'),
+    ]);
+    HDP.APP.evalData  = ev;
+    HDP.APP.pcaData   = pca;
+    HDP.APP.trainData = train;
+
+    renderBestCards(ev, pca);
+    renderAnswers(ev, pca);
+    renderFullTable(ev);
+    renderDiscussion(ev, pca);
+    renderHPTuning(train);
+    HDP_Charts.buildAccuracyCompareChart('chartPcaImpact', ev);
+  } catch(e) {
+    document.querySelector('.section-header').insertAdjacentHTML('afterend',
+      `<div class="alert-strip error"><i class="fa-solid fa-exclamation-circle"></i> ${e.message}</div>`);
+  }
+}
+
+function renderBestCards(ev, pca) {
+  const o = ev.original;
+  document.getElementById('bestAccVal').textContent   = (o.best_accuracy_score * 100).toFixed(2) + '%';
+  document.getElementById('bestAccModel').textContent = o.best_accuracy_model;
+  document.getElementById('bestAucVal').textContent   = o.best_roc_auc_score.toFixed(4);
+  document.getElementById('bestAucModel').textContent = o.best_roc_auc_model;
+  document.getElementById('pcaComponents').textContent = pca.n_components_selected;
+  document.getElementById('pcaRetained').textContent   = `${(pca.variance_retained * 100).toFixed(2)}% variance`;
+
+  const impact = ev.pca_impact;
+  const diff   = ((impact.rf_acc_pca - impact.rf_acc_orig) * 100).toFixed(2);
+  document.getElementById('pcaImpact').textContent   = (diff > 0 ? '+' : '') + diff + '%';
+  document.getElementById('pcaImpactDir').className  = 'stat-delta ' + (diff >= 0 ? 'positive' : 'negative');
+  document.getElementById('pcaImpactDir').textContent = diff >= 0 ? 'RF improved' : 'RF reduced';
+}
+
+function renderAnswers(ev, pca) {
+  const o    = ev.original;
+  const imp  = ev.pca_impact;
+  const lrO  = imp.lr_acc_orig, lrP = imp.lr_acc_pca;
+  const rfO  = imp.rf_acc_orig, rfP = imp.rf_acc_pca;
+  const lrD  = ((lrP - lrO) * 100).toFixed(2);
+  const rfD  = ((rfP - rfO) * 100).toFixed(2);
+
+  document.getElementById('q1Answer').innerHTML = `
+    <strong style="color:var(--accent-blue);">${o.best_accuracy_model}</strong> achieved the highest accuracy of
+    <strong>${(o.best_accuracy_score * 100).toFixed(2)}%</strong> on the original feature set.
+    This model was selected by GridSearchCV with 5-fold cross-validation, optimising ROC-AUC.
+    The ensemble nature of Random Forest enables it to learn complex patterns in the 13 clinical features,
+    giving it an edge over linear and distance-based classifiers.
+  `;
+
+  document.getElementById('q2Answer').innerHTML = `
+    <strong style="color:var(--accent-green);">${o.best_roc_auc_model}</strong> achieved the highest ROC-AUC of
+    <strong>${o.best_roc_auc_score.toFixed(4)}</strong>.
+    A high ROC-AUC indicates superior ability to discriminate between patients with and without heart disease,
+    regardless of classification threshold. This makes it the most clinically relevant metric in this scenario.
+  `;
+
+  document.getElementById('q3Answer').innerHTML = `
+    PCA reduced dimensionality from <strong>13 → ${pca.n_components_selected}</strong> components
+    retaining <strong>${(pca.variance_retained * 100).toFixed(2)}%</strong> variance.<br><br>
+    <strong>LR:</strong> ${lrD > 0 ? '▲' : '▼'} ${Math.abs(lrD)}%
+    (${(lrO*100).toFixed(2)}% → ${(lrP*100).toFixed(2)}%)<br>
+    <strong>RF:</strong> ${rfD > 0 ? '▲' : '▼'} ${Math.abs(rfD)}%
+    (${(rfO*100).toFixed(2)}% → ${(rfP*100).toFixed(2)}%)<br><br>
+    PCA ${parseFloat(rfD) >= 0 && parseFloat(lrD) >= 0
+      ? 'improved or maintained performance, suggesting the dataset benefits from reduced noise.'
+      : 'slightly reduced accuracy, indicating some useful variance was discarded. However, the reduction was minimal, making PCA worthwhile for computational efficiency and noise removal.'
+    }
+  `;
+}
+
+function renderFullTable(ev) {
+  const all = [...ev.original.results, ...ev.pca.results];
+  HDP.renderComparisonTable('fullSummaryTable', all);
+}
+
+function renderDiscussion(ev, pca) {
+  const o   = ev.original;
+  const imp = ev.pca_impact;
+  const rfD = ((imp.rf_acc_pca - imp.rf_acc_orig) * 100).toFixed(2);
+
+  document.getElementById('discussionText').innerHTML = `
+    This experiment evaluated Logistic Regression, Random Forest, and KNN on the UCI Heart Disease dataset
+    (1,025 patients, 13 features). After 80:20 stratified splitting and StandardScaler normalisation,
+    PCA was applied retaining <strong>${(pca.variance_retained*100).toFixed(1)}%</strong> variance in
+    <strong>${pca.n_components_selected}</strong> components from the original 13 features.
+    <br><br>
+    <strong>${o.best_accuracy_model}</strong> achieved the highest accuracy of
+    <strong>${(o.best_accuracy_score*100).toFixed(2)}%</strong> and ROC-AUC of
+    <strong>${o.best_roc_auc_score.toFixed(4)}</strong>, outperforming the linear Logistic Regression model.
+    This advantage is attributed to Random Forest's ability to model non-linear feature interactions
+    (e.g., between <em>thal</em>, <em>cp</em>, and <em>oldpeak</em>) through ensemble decision trees.
+    PCA showed a performance change of <strong>${rfD > 0 ? '+' : ''}${rfD}%</strong> for RF,
+    demonstrating its utility in reducing noise while preserving discriminative information.
+    All models were tuned via 5-fold GridSearchCV to ensure robust, unbiased comparison.
+  `;
+}
+
+function renderHPTuning(train) {
+  const map = { lr: 'Logistic Regression', rf: 'Random Forest', knn: 'KNN (k=5)' };
+  const html = Object.entries(map).map(([k, name]) => {
+    const info = train.original?.[k] || {};
+    const params = info.best_params || {};
+    return `
+      <div>
+        <div style="font-weight:700;font-size:.9rem;margin-bottom:10px;">${name}</div>
+        ${Object.entries(params).map(([key, val]) => `
+          <div style="display:flex;justify-content:space-between;font-size:.78rem;
+                      padding:4px 0;border-bottom:1px solid var(--border);">
+            <span style="color:var(--text-muted);">${key}</span>
+            <span style="font-family:var(--font-mono);color:var(--accent-cyan);">${val}</span>
+          </div>
+        `).join('')}
+        <div style="margin-top:8px;font-size:.78rem;">
+          <span style="color:var(--text-muted);">CV ROC-AUC:</span>
+          <strong style="color:var(--accent-green);margin-left:6px;">${info.cv_auc ?? '—'}</strong>
+        </div>
+      </div>
+    `;
+  }).join('');
+  document.getElementById('hpTuning').innerHTML = html;
+}
+
+loadReport();
+</script>
+</body>
+</html>

@@ -1,0 +1,176 @@
+{% include '_base_top.html' %}
+
+<main class="page-content">
+  <div class="content-inner">
+
+    <div class="section-header animate-fade-up">
+      <h2><i class="fa-solid fa-diagram-project text-accent-cyan me-2"></i>PCA Dimensionality Reduction</h2>
+      <p>Task 2 — PCA applied retaining ≥ 95% variance. Selected components, explained variance ratios, scree plot.</p>
+    </div>
+
+    <!-- Summary stats -->
+    <div class="grid-4 animate-fade-up delay-1" style="margin-bottom:24px;">
+      <div class="stat-card" style="--accent-color:var(--accent-cyan);--accent-bg:rgba(6,182,212,.1);">
+        <div class="stat-icon"><i class="fa-solid fa-layer-group"></i></div>
+        <div class="stat-value" id="pcaN">—</div>
+        <div class="stat-label">Selected Components</div>
+      </div>
+      <div class="stat-card" style="--accent-color:var(--accent-blue);--accent-bg:rgba(59,130,246,.1);">
+        <div class="stat-icon"><i class="fa-solid fa-list-check"></i></div>
+        <div class="stat-value" id="pcaOriginal">13</div>
+        <div class="stat-label">Original Features</div>
+      </div>
+      <div class="stat-card" style="--accent-color:var(--accent-green);--accent-bg:rgba(16,185,129,.1);">
+        <div class="stat-icon"><i class="fa-solid fa-percent"></i></div>
+        <div class="stat-value" id="pcaVariance">—</div>
+        <div class="stat-label">Variance Retained</div>
+      </div>
+      <div class="stat-card" style="--accent-color:var(--accent-amber);--accent-bg:rgba(245,158,11,.1);">
+        <div class="stat-icon"><i class="fa-solid fa-compress"></i></div>
+        <div class="stat-value" id="pcaReduction">—</div>
+        <div class="stat-label">Dimension Reduction</div>
+      </div>
+    </div>
+
+    <!-- Shape info -->
+    <div class="card animate-fade-up delay-1" style="margin-bottom:24px;">
+      <div class="card-header-custom">
+        <span class="card-title"><i class="fa-solid fa-table"></i> Dataset Shape Before &amp; After PCA</span>
+      </div>
+      <div class="card-body-custom">
+        <div class="grid-2" id="shapeCompare">
+          <div class="alert-strip"><i class="fa-solid fa-circle-info"></i> Loading shape information…</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Full scree chart -->
+    <div class="card animate-fade-up delay-2" style="margin-bottom:24px;">
+      <div class="card-header-custom">
+        <span class="card-title"><i class="fa-solid fa-chart-bar"></i> Scree Plot — All Components</span>
+        <span class="pill pill-red">95% threshold line</span>
+      </div>
+      <div class="card-body-custom" style="height:320px;">
+        <canvas id="chartScree" style="max-height:300px;"></canvas>
+      </div>
+    </div>
+
+    <!-- Selected components chart + table -->
+    <div class="grid-2 animate-fade-up delay-3" style="margin-bottom:24px;">
+      <div class="card">
+        <div class="card-header-custom">
+          <span class="card-title"><i class="fa-solid fa-chart-bar"></i> Selected Components Variance</span>
+        </div>
+        <div class="card-body-custom" style="height:280px;">
+          <canvas id="chartPCAComp" style="max-height:260px;"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header-custom">
+          <span class="card-title"><i class="fa-solid fa-table-list"></i> Explained Variance Table</span>
+        </div>
+        <div class="card-body-custom" style="overflow-y:auto;max-height:280px;">
+          <div id="varianceTable"><div style="color:var(--text-muted);">Loading…</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Component chips -->
+    <div class="card animate-fade-up delay-3" style="margin-bottom:24px;">
+      <div class="card-header-custom">
+        <span class="card-title"><i class="fa-solid fa-grip"></i> Principal Components</span>
+      </div>
+      <div class="card-body-custom">
+        <div class="pca-components-grid" id="pcaChips">
+          <div style="color:var(--text-muted);">Loading…</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="/static/js/dashboard.js"></script>
+<script src="/static/js/charts.js"></script>
+<script>
+document.getElementById('pageTitle').textContent = 'PCA Analysis — Task 2';
+
+async function loadPCA() {
+  try {
+    const d = await HDP.apiFetch('/api/pca');
+    HDP.APP.pcaData = d;
+
+    document.getElementById('pcaN').textContent       = d.n_components_selected || '—';
+    document.getElementById('pcaVariance').textContent = ((d.variance_retained || 0) * 100).toFixed(2) + '%';
+    const red = (((d.n_original_features - d.n_components_selected) / d.n_original_features) * 100).toFixed(1);
+    document.getElementById('pcaReduction').textContent = red + '%';
+
+    renderShapeCompare(d);
+    renderVarianceTable(d);
+    renderPCAChips(d);
+
+    HDP_Charts.buildPCAVarianceChart('chartScree', d);
+    HDP_Charts.buildPCAComponentsChart('chartPCAComp', d);
+  } catch(e) {
+    document.querySelector('.section-header').insertAdjacentHTML('afterend',
+      `<div class="alert-strip error"><i class="fa-solid fa-exclamation-circle"></i> ${e.message} — Make sure models are initialised.</div>`);
+  }
+}
+
+function renderShapeCompare(d) {
+  document.getElementById('shapeCompare').innerHTML = `
+    <div class="card" style="padding:20px;text-align:center;border-color:rgba(59,130,246,.3);">
+      <div style="font-size:.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600;margin-bottom:8px;">Before PCA (Train)</div>
+      <div style="font-size:1.8rem;font-weight:800;color:var(--accent-blue);">${d.train_shape_original?.[0]} × ${d.train_shape_original?.[1]}</div>
+      <div style="font-size:.8rem;color:var(--text-muted);margin-top:4px;">${d.train_shape_original?.[1]} features</div>
+    </div>
+    <div class="card" style="padding:20px;text-align:center;border-color:rgba(16,185,129,.3);">
+      <div style="font-size:.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600;margin-bottom:8px;">After PCA (Train)</div>
+      <div style="font-size:1.8rem;font-weight:800;color:var(--accent-green);">${d.train_shape_pca?.[0]} × ${d.train_shape_pca?.[1]}</div>
+      <div style="font-size:.8rem;color:var(--text-muted);margin-top:4px;">${d.n_components_selected} principal components</div>
+    </div>
+  `;
+}
+
+function renderVarianceTable(d) {
+  const ratios = d.explained_variance_ratio || [];
+  const cumul  = d.cumulative_variance || [];
+  let html = `<table class="table-custom">
+    <thead><tr><th>Component</th><th>Variance %</th><th>Cumulative %</th><th>Progress</th></tr></thead>
+    <tbody>`;
+  ratios.forEach((v, i) => {
+    const pct = (v * 100).toFixed(3);
+    const cum = ((cumul[i] || 0) * 100).toFixed(3);
+    html += `<tr>
+      <td style="font-family:var(--font-mono);font-weight:600;">PC${i+1}</td>
+      <td class="text-accent-cyan fw-700">${pct}%</td>
+      <td>${cum}%</td>
+      <td style="min-width:100px;">
+        <div class="progress-custom">
+          <div class="progress-bar-custom" style="width:${pct}%;background:var(--accent-blue);"></div>
+        </div>
+      </td>
+    </tr>`;
+  });
+  html += '</tbody></table>';
+  document.getElementById('varianceTable').innerHTML = html;
+}
+
+function renderPCAChips(d) {
+  const ratios = d.explained_variance_ratio || [];
+  const html = ratios.map((v, i) => `
+    <div class="pc-chip">
+      <div class="pc-chip-label">PC${i+1}</div>
+      <div class="pc-chip-value">${(v * 100).toFixed(2)}%</div>
+    </div>
+  `).join('');
+  document.getElementById('pcaChips').innerHTML = html || '<div style="color:var(--text-muted);">No data.</div>';
+}
+
+loadPCA();
+</script>
+</body>
+</html>

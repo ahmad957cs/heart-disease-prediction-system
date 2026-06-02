@@ -1,0 +1,74 @@
+{
+  "lr": {
+    "predicted_class": 1,
+    "predicted_label": "Heart Disease Detected",
+    "probability_score": 0.727,
+    "probability_pct": 72.7,
+    "risk_level": "High",
+    "risk_color": "danger",
+    "model_used": "lr",
+    "input_features": {
+      "age": 55,
+      "sex": 1,
+      "cp": 2,
+      "trestbps": 140,
+      "chol": 250,
+      "fbs": 0,
+      "restecg": 1,
+      "thalach": 150,
+      "exang": 0,
+      "oldpeak": 1.5,
+      "slope": 1,
+      "ca": 0,
+      "thal": 2
+    }
+  },
+  "rf": {
+    "predicted_class": 1,
+    "predicted_label": "Heart Disease Detected",
+    "probability_score": 0.84,
+    "probability_pct": 84.0,
+    "risk_level": "Critical",
+    "risk_color": "dark",
+    "model_used": "rf",
+    "input_features": {
+      "age": 55,
+      "sex": 1,
+      "cp": 2,
+      "trestbps": 140,
+      "chol": 250,
+      "fbs": 0,
+      "restecg": 1,
+      "thalach": 150,
+      "exang": 0,
+      "oldpeak": 1.5,
+      "slope": 1,
+      "ca": 0,
+      "thal": 2
+    }
+  },
+  "knn": {
+    "predicted_class": 0,
+    "predicted_label": "No Heart Disease",
+    "probability_score": 0.3747,
+    "probability_pct": 37.47,
+    "risk_level": "Moderate",
+    "risk_color": "warning",
+    "model_used": "knn",
+    "input_features": {
+      "age": 55,
+      "sex": 1,
+      "cp": 2,
+      "trestbps": 140,
+      "chol": 250,
+      "fbs": 0,
+      "restecg": 1,
+      "thalach": 150,
+      "exang": 0,
+      "oldpeak": 1.5,
+      "slope": 1,
+      "ca": 0,
+      "thal": 2
+    }
+  }
+}
